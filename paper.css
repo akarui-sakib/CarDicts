@@ -303,15 +303,15 @@
   pointer-events: none;
 }
 .card b .suitMark {
+  width: 0.82em;
+  height: 0.82em;
+  transform: translateX(-0.035em);
   margin: 0.1em auto 0;
-  background: #fff5df;
-  box-shadow: 0 0 0 0.07em #fff5df;
-  border-radius: 15%;
 }
 :is(.game, .showDeck) .card:not(.red) b {
   left: 0.075em;
-  color: #100f0e;
-  text-shadow: 0 0 0.09em #fff5df;
+  color: #090806;
+  text-shadow: none;
   letter-spacing: -0.05em;
 }
 :is(.game, .showDeck) .card:not(.red) b:last-child {
