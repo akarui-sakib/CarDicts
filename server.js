@@ -27,11 +27,19 @@ const assets = [
     "audio/" + k + "_win.mp3",
   ]),
 ];
-const installed = () =>
-  assets.filter((file) => fs.existsSync(path.join(__dirname, "public", file)));
+// Serve only the fixed list of client assets. Also support GitHub uploads
+// where the browser placed every asset alongside server.js.
+function assetPath(file) {
+  const standard = path.join(__dirname, "public", file);
+  if (fs.existsSync(standard)) return standard;
+  const nested = path.join(__dirname, file);
+  if (fs.existsSync(nested)) return nested;
+  return path.join(__dirname, path.basename(file));
+}
+const installed = () => assets.filter(file => fs.existsSync(assetPath(file)));
 const files = new Map();
 for (const file of ["index.html", "app.js", "table.js", "style.css", ...assets])
-  files.set("/" + file, path.join(__dirname, "public", file));
+  files.set("/" + file, assetPath(file));
 const server = http.createServer((req, res) => {
   const url = req.url.split("?")[0];
   const file = files.get(url === "/" ? "/index.html" : url);
