@@ -1,7 +1,7 @@
 // All rectangles are in the supplied artwork's native coordinates.
 const Entrance = (() => {
   const pictures = {};
-  for (const id of ["play", "select"]) {
+  for (const id of ["select"]) {
     const image = new Image();
     image.src = "/ink/" + id + ".webp";
     pictures[id] = image;
@@ -14,7 +14,7 @@ const Entrance = (() => {
     "click",
     (e) => {
       const button = e.target.closest(
-        ".inkScene button:enabled, .inkRound button:enabled, body:has(.inkRound) header button:enabled",
+        "dialog button:enabled, #screenToggle, .inkScene button:enabled, .inkRound button:enabled, body:has(.inkRound) header button:enabled",
       );
       if (!button || muted) return;
       const sound = sounds[channel++ % sounds.length];
@@ -33,92 +33,68 @@ const Entrance = (() => {
     true,
   );
 
+  const full = document.createElement("button");
+  if (document.fullscreenEnabled) {
+    full.id = "screenToggle";
+    full.innerHTML =
+      '<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path/></svg>';
+    function sync() {
+      const open = !!document.fullscreenElement;
+      full.title = open ? "Exit fullscreen" : "Enter fullscreen";
+      full.setAttribute("aria-label", full.title);
+      full
+        .querySelector("path")
+        .setAttribute(
+          "d",
+          open
+            ? "M9 2v7H2m13-7v7h7M9 22v-7H2m13 7v-7h7"
+            : "M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6",
+        );
+    }
+    full.onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        full.hidden = true;
+      }
+    };
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    document.body.append(full);
+  }
   function title(container, next) {
-    container.innerHTML =
-      '<section aria-label="Cardicts, Callbridge 23 point game" class="inkScene titleInk"><canvas aria-hidden="true" width="1000" height="563"></canvas><button type="button" id="play" aria-label="Play"></button></section>';
-    const canvas = container.querySelector("canvas");
-    const play = container.querySelector("#play");
-    play.onclick = next;
-    const image = pictures.play;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    image
-      .decode()
-      .then(() => {
-        const ctx = canvas.getContext("2d");
-        const birds = [
-          [75, 126, 6],
-          [98, 143, 8],
-          [134, 165, 13],
-          [153, 120, 8],
-          [199, 130, 13],
-          [217, 167, 19],
-        ];
-        // Restore paper from adjacent blank sky behind each original silhouette.
-        for (const [x, y, w] of birds) {
-          ctx.drawImage(
-            image,
-            x - w - 3,
-            y - 65,
-            w * 2 + 6,
-            21,
-            x - w - 3,
-            y - 11,
-            w * 2 + 6,
-            21,
-          );
-        }
-        const sky = document.createElement("canvas");
-        sky.width = canvas.width;
-        sky.height = canvas.height;
-        sky.getContext("2d").drawImage(canvas, 0, 0);
-        const start = performance.now();
-        function fly(now) {
-          if (!canvas.isConnected) return;
-          const t = (now - start) / 1000;
-          ctx.clearRect(0, 0, 1000, 563);
-          ctx.drawImage(sky, 0, 0);
-          birds.forEach(([x, y, w], i) => {
-            const travel = (x + 19 * t + i * 1.2 * t) % 1140;
-            const u = travel > 1070 ? travel - 1140 : travel;
-            const phase = t * (4.8 + i * 0.32) + i * 2;
-            const flap = Math.sin(phase);
-            const height =
-              y -
-              123 * Math.min(1, Math.max(0, (u - 214) / 105)) +
-              6 * Math.sin(t * 0.9 + i) +
-              flap * 1.4;
-            ctx.save();
-            ctx.translate(u, height);
-            ctx.rotate(0.14 * Math.sin(0.9 * t + i));
-            ctx.scale(w, w);
-            ctx.globalAlpha =
-              Math.min(0.96, w / 16 + 0.14) *
-              Math.min(1, Math.max(0, (u + 42) / 65));
-            ctx.fillStyle = "#161515";
-            // Separate tapered wing strokes bend from the shoulder to the tip.
-            for (const sign of [-1, 1]) {
-              ctx.save();
-              ctx.scale(sign, 1);
-              const tip = -0.24 - 0.42 * flap,
-                bend = -0.23 - 0.25 * Math.sin(phase + 0.6);
-              ctx.beginPath();
-              ctx.moveTo(-0.05, 0.04);
-              ctx.quadraticCurveTo(0.37, bend - 0.16, 1, tip);
-              ctx.quadraticCurveTo(0.49, bend + 0.05, 0.09, 0.12);
-              ctx.lineTo(-0.05, 0.04);
-              ctx.fill();
-              ctx.restore();
-            }
-            ctx.beginPath();
-            ctx.ellipse(0.025, 0.025, 0.18, 0.082, -0.23, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          });
-          requestAnimationFrame(fly);
-        }
-        requestAnimationFrame(fly);
-      })
-      .catch(() => {});
+    const spread = (codes) =>
+      codes
+        .split(" ")
+        .map(
+          (code, i, list) =>
+            '<div style="--n:' +
+            (i - (list.length - 1) / 2) +
+            ";--delay:" +
+            i * 65 +
+            'ms">' +
+            card(code)
+              .replace("<button", "<span")
+              .replace("</button>", "</span>") +
+            "</div>",
+        )
+        .join("");
+    const flock = Array.from(
+      { length: 7 },
+      (_, i) =>
+        `<svg viewBox="0 0 60 25" style="--y:${[22, 19, 24, 16, 18, 25, 21][i]}%;--speed:${32 + (i % 3) * 3}s;--start:-${(i + 3) * 0.9 + (i > 4 ? 18 : 0)}s;--size:${1.2 + (i % 4) * 0.6}vw;--beat:${480 + i * 50}ms"><path d="M30 20Q12 4 0 7Q14 10 29 24L32 23Q45 9 60 6Q45 3 30 20"/></svg>`,
+    ).join("");
+    container.innerHTML = `<section class="inkScene titleInk" aria-label="Cardicts, Callbridge 23 point game">
+      <div class="flock" aria-hidden="true">${flock}</div>
+      <div class="showDeck">
+      <img class="brushLogo" alt="CarDicts — Callbridge 23 point game" src="/ink/wordmark.svg">
+      <div class="royals" aria-hidden="true">${spread("SK SA SQ")}</div>
+      <button type="button" id="play"><span>Play</span></button>
+      </div>
+      <div class="showDeck bottomFan" aria-hidden="true">${spread("S7 HT DJ CK HA CQ DK H3 DA")}</div>
+    </section>`;
+    container.querySelector("#play").onclick = next;
   }
   const boxes = {
     create: [756, 205, 255, 56],

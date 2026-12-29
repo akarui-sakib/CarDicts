@@ -17,7 +17,7 @@
     <script defer src="/poses.js"></script>
     <script defer src="/table.js"></script>
     <link rel="stylesheet" href="/ink/entrance.css" />
-    <link rel="preload" as="image" href="/ink/play.webp" />
+    <link rel="preload" as="image" href="/ink/landscape.webp" />
     <script defer src="/ink/entrance.js"></script>
     <link rel="stylesheet" href="/ink/paper.css" />
     <link rel="stylesheet" href="/ink/round.css" />
@@ -61,11 +61,12 @@
       Otherwise earn exactly your call. Calling 3 earns 3 points for 3, 4 or 5
       tricks. Taking 6 or more costs 3 points.
     </dialog>
-    <dialog id="confirm">
-      <h2>Leave this table?</h2>
+    <dialog id="confirm" aria-labelledby="exitTitle" aria-describedby="reason">
+      <div class="seal" aria-hidden="true">♠</div>
+      <h2 id="exitTitle">Leave this table?</h2>
       <p id="reason"></p>
       <div class="row">
-        <button onclick="this.closest('dialog').close()">Stay</button
+        <button autofocus onclick="this.closest('dialog').close()">Stay</button
         ><button class="gold" id="quit">Leave table</button>
       </div>
     </dialog>

@@ -6,7 +6,7 @@ const { Server } = require("socket.io");
 const rooms = new Map();
 const avatars = ["gojo", "sukuna", "akaza", "uzui"];
 const assets = [
-  "ink/round.css",
+  "ink/landscape.webp", "ink/wordmark.svg", "ink/round.css",
   "ink/paper.css", "ink/deck.js", "ink/court.webp", "audio/shuffle.mp3", "audio/card-swap.mp3",
   "ink/entrance.js", "ink/entrance.css", "ink/play.webp", "ink/select.webp", "audio/slash-sword.mp3",
   "faces.js",
@@ -52,6 +52,7 @@ const server = http.createServer((req, res) => {
     ".mp3": "audio/mpeg",
     ".png": "image/png",
     ".webp": "image/webp",
+    ".svg": "image/svg+xml",
     ".woff2": "font/woff2",
   }[path.extname(file)];
   res.setHeader("Content-Type", type);
