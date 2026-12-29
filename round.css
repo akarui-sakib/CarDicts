@@ -1,0 +1,490 @@
+/* Only bidding and the two score screens use this stage. */
+body:has(#app .inkRound) {
+  background: #f2f1ef;
+  color: #251714;
+}
+body:has(#app .inkRound)::before {
+  top: auto;
+  height: clamp(105px, 16vw, 210px);
+  background: url(select.webp) left bottom / 187% 610% no-repeat;
+  mask-image: linear-gradient(transparent, #0008 28%, #000 81%);
+  opacity: 0.92;
+}
+body:has(#app .inkRound) header {
+  background: #f6f1e6e0;
+  border-color: #45301f38;
+  color: #261611;
+  padding-block: 9px;
+}
+body:has(.inkRound) header :is(.brand, .brand span, small) {
+  color: #761917;
+  text-shadow: none;
+}
+body:has(.inkRound) header .brand {
+  font: 900 italic 24px var(--hud);
+  letter-spacing: -0.04em;
+}
+#app:has(.inkRound) {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(100svh - 62px);
+  padding: 14px 3vw 22px;
+}
+#app .inkRound {
+  display: block;
+  max-width: 1260px;
+  width: 100%;
+  text-align: center;
+  --red: #911612;
+  --line: #4a2d213d;
+}
+.inkRound .bar {
+  display: none;
+}
+.roundLayout {
+  display: grid;
+  grid-template-columns: 1fr 1.07fr;
+  gap: 3.4%;
+  align-items: center;
+}
+.roundLayout::before {
+  content: "";
+  width: 100%;
+  aspect-ratio: 725/615;
+  background: url(select.webp) left center/185.38% auto no-repeat;
+  mask-image:
+    linear-gradient(to right, black 94%, transparent),
+    linear-gradient(transparent, #000 12%, #000 87%, transparent);
+  mask-composite: intersect;
+}
+.inkRound .inkSheet {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  padding: clamp(20px, 2.3vw, 34px);
+  color: #211713;
+  border: 4px solid #211915;
+  border-radius: 18px 24px 17px 21px/24px 17px 25px 16px;
+  background:
+    radial-gradient(ellipse at 17% 20%, #fffdf6, transparent 70%),
+    linear-gradient(115deg, #f3e6ce, #fffaef 55%, #f1e4ca);
+  box-shadow:
+    inset 0 0 0 4px #fdf4dc,
+    inset 0 0 0 5px #775d45,
+    inset 0 0 22px #97673450,
+    1px 5px 0 #1f171426,
+    0 10px 25px #2a15142a;
+  font: 600 16px/1.3 var(--hud);
+  text-align: center;
+}
+.inkSheet::before,
+.inkSheet::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: -1;
+  pointer-events: none;
+  background: url(select.webp) -736px -117px/1344px 756px no-repeat;
+  width: 45px;
+  height: 45px;
+  mask-image: radial-gradient(circle at 0 0, #000 47%, transparent 72%);
+}
+.inkSheet::after {
+  inset: auto 5px 5px auto;
+  transform: rotate(180deg);
+}
+.inkRound .stamp,
+.inkRound .legend,
+.inkRound th,
+.inkRound .controls span,
+.inkRound .nextDeal {
+  font: 700 italic 14px var(--hud);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.inkRound .inkSheet h2 {
+  font: 900 italic clamp(25px, 2.6vw, 36px)/1.1 var(--hud);
+  letter-spacing: -0.04em;
+  margin: 6px 0 16px;
+  color: #19120e;
+  text-shadow: 0.025em 0.02em #271616;
+  text-transform: uppercase;
+}
+.inkRound .bidrow {
+  grid-template-columns: minmax(0, 1fr) 11% 17% 27%;
+  gap: 1%;
+  padding: 5px 0;
+  min-height: 44px;
+}
+.inkRound .legend {
+  border-top: 2px solid #281b13;
+  min-height: 33px;
+  font-size: 13px;
+}
+.inkRound .bidrow span:first-child,
+.inkRound :is(th, td):first-child {
+  text-align: left;
+  max-width: none;
+  padding-left: 5px;
+}
+.inkRound .self,
+.inkRound .leader {
+  background: linear-gradient(95deg, #ae230f19, #a8190f08, transparent);
+  color: #831712;
+}
+.inkRound i {
+  color: #1b1513;
+  font: 1.1em Georgia;
+}
+.inkRound
+  :is(
+    .bidrow:nth-of-type(4),
+    .bidrow:nth-of-type(5),
+    tr:nth-child(2),
+    tr:nth-child(3)
+  )
+  i {
+  color: #9a1713;
+}
+.inkRound .bidrow b,
+.inkRound .controls strong,
+.inkRound #clock {
+  color: #8d1715;
+  font: 800 1.16em var(--hud);
+  text-shadow: none;
+}
+.inkRound .bidrow small,
+.inkRound .bids small,
+.inkRound p {
+  color: #654931;
+  font: 600 14px var(--hud);
+}
+.inkRound p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.inkRound p:empty {
+  display: none;
+}
+.inkRound button:not(.card),
+body:has(.inkRound) header button {
+  position: relative;
+  margin: 0;
+  background: #fff8e938;
+  border: 2px solid #332219;
+  border-radius: 5px 8px 4px 7px;
+  color: #221510;
+  box-shadow: none;
+  font: 800 italic 14px/1.1 var(--hud);
+  text-transform: uppercase;
+  text-shadow: none;
+  padding: 8px 10px;
+  transition:
+    box-shadow 0.2s,
+    transform 0.16s,
+    color 0.16s;
+}
+.inkRound button:not(.card):disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.inkRound button:not(.card):enabled:is(:hover, :focus-visible, .chosen),
+body:has(.inkRound) header button:is(:hover, :focus-visible) {
+  border-color: #84130f;
+  color: #6f0807;
+  background: #ffede2;
+  animation: bleed 1.15s ease-in-out infinite alternate;
+}
+@keyframes bleed {
+  from {
+    box-shadow:
+      inset 0 0 6px #b51e1a85,
+      0 1px 3px #1c030399;
+  }
+  to {
+    box-shadow:
+      inset 0 0 10px #a50b0be6,
+      0 0 6px #b30d0dd6,
+      1px 3px 5px #19000099;
+  }
+}
+.inkRound button.gold,
+.inkRound .champion,
+.inkRound button[data-t="send"] {
+  background: linear-gradient(176deg, #b62a23, #7e090b 55%, #b7221c);
+  border: none;
+  color: #fff8ed;
+  font: 800 italic 18px/1.15 var(--hud);
+  text-transform: uppercase;
+  padding: 12px 18px;
+  text-shadow: 0 1px #34100b;
+  clip-path: polygon(
+    0 12%,
+    9% 3%,
+    66% 0,
+    95% 10%,
+    90% 14%,
+    100% 27%,
+    95% 39%,
+    100% 52%,
+    94% 70%,
+    99% 76%,
+    82% 92%,
+    92% 97%,
+    4% 100%,
+    0 76%,
+    3% 65%,
+    0 48%,
+    3% 36%
+  );
+  animation: brush 1.45s ease-in-out infinite alternate;
+}
+.inkRound button:is(.gold, [data-t="send"]):enabled:is(:hover, :focus-visible) {
+  background: #b31516;
+  color: white;
+  animation: brush 0.55s infinite alternate;
+  transform: translateY(-2px);
+}
+.inkRound .callLine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 2px solid #3b271c;
+  margin: 0 0 5px;
+  padding-top: 12px;
+}
+.inkRound .controls {
+  display: flex;
+  flex: 1 0 auto;
+  margin: 0;
+  gap: 10px;
+  font-size: 20px;
+}
+.inkRound .controls button {
+  font-size: 20px;
+  min-width: 38px;
+}
+.inkRound .controls strong {
+  min-width: 23px;
+}
+.inkRound .callLine .gold {
+  flex: 1;
+}
+.inkRound .request {
+  border-top: 1px solid #b19578;
+  background: #a22a1510;
+  color: #3e1b12;
+  padding: 9px;
+  margin-top: 9px;
+  border-radius: 3px;
+}
+.inkRound .request select {
+  font: 700 16px var(--hud);
+  background: #fffaf0;
+  color: #34140e;
+  border: 1px solid #653928;
+  padding: 6px;
+}
+.inkRound .request .row {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.inkRound .request button {
+  font-size: 15px;
+}
+.game.inkRound .message {
+  display: inline-block;
+  color: #fff6df;
+  background: #201814ed;
+  text-shadow: none;
+  font: 700 italic 15px var(--hud);
+  text-transform: uppercase;
+  padding: 4px 26px;
+  margin: 15px auto 8px;
+  clip-path: polygon(
+    2% 0,
+    98% 6%,
+    96% 27%,
+    100% 80%,
+    96% 100%,
+    0 94%,
+    3% 56%,
+    0 14%
+  );
+}
+.inkRound .podium {
+  min-height: 0;
+  mask-image: none;
+  background: none;
+  position: relative;
+  margin-bottom: 15px;
+}
+.inkRound .winners {
+  filter: drop-shadow(0 4px 3px #33151436);
+  animation: none;
+  gap: 5px;
+}
+.inkRound .laugh {
+  width: min(22%, 115px);
+  margin-bottom: -7px;
+}
+.inkRound .champion {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(16px, 1.6vw, 24px);
+  padding-inline: 8%;
+  overflow-wrap: anywhere;
+}
+.inkRound .spark {
+  background: #ae1c16;
+  box-shadow: none;
+  opacity: 0.75;
+  border-radius: 50%;
+}
+.inkRound .spark:nth-child(3n) {
+  background: #26221c;
+}
+.inkRound .spark:nth-child(3n + 1) {
+  background: #c69143;
+}
+.inkRound table {
+  margin: 0 0 16px;
+  border-block: 2px solid #43281b;
+  font-variant-numeric: tabular-nums;
+}
+.inkRound td,
+.inkRound th {
+  padding: 10px 4px;
+}
+.inkRound td:first-child {
+  width: 36%;
+  overflow-wrap: anywhere;
+}
+.inkRound td:last-child {
+  font-weight: 900;
+}
+.inkRound .nextDeal {
+  font-size: 16px;
+}
+@media (max-width: 970px) {
+  .roundLayout {
+    grid-template-columns: 0.75fr 1.25fr;
+    gap: 1%;
+  }
+  .inkRound .inkSheet {
+    padding: 20px 17px;
+  }
+  .inkRound .controls {
+    gap: 6px;
+  }
+  .inkRound button:not(.card) {
+    font-size: 13px;
+    padding: 9px 4px;
+  }
+  .inkRound .bidrow {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .roundLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .roundLayout::before {
+    display: none;
+  }
+  #app:has(.inkRound) {
+    padding: 10px 2vw 18px;
+  }
+  .inkRound .inkSheet {
+    font-size: 14px;
+    padding: 18px 12px;
+  }
+  .inkRound .legend,
+  .inkRound th {
+    font-size: 11px;
+  }
+  .inkRound .bidrow {
+    grid-template-columns: minmax(0, 1fr) 11% 16% 28%;
+  }
+  .inkRound .bidrow small,
+  .inkRound .controls span {
+    font-size: 12px;
+  }
+  .inkRound button:not(.card),
+  body:has(.inkRound) header button {
+    font-size: 11px;
+    padding: 9px 3px;
+  }
+  .inkRound .callLine {
+    gap: 6px;
+  }
+  .inkRound .controls button {
+    min-width: 30px;
+    font-size: 16px;
+  }
+  .inkRound .controls {
+    gap: 4px;
+  }
+  .inkRound td,
+  .inkRound th {
+    padding: 10px 2px;
+  }
+  .inkRound .laugh {
+    width: min(23%, 95px);
+  }
+  .inkRound .results .gold {
+    font-size: 16px;
+    padding: 14px;
+  }
+  body:has(.inkRound) header .brand {
+    font-size: 18px;
+  }
+  body:has(.inkRound) header {
+    padding: 7px 2vw;
+  }
+}
+.inkRound .inkSheet {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inkRound .spark {
+  pointer-events: none;
+}
+.inkRound .controls {
+  flex-wrap: nowrap;
+}
+.inkRound .bidrow span:first-child {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.inkRound .request button,
+.inkRound .callLine button {
+  min-height: 37px;
+}
+.inkRound .inkSheet button[data-t="target"] {
+  min-height: 33px;
+}
+.inkRound .controls button {
+  font-size: 20px;
+}
+.inkRound button:focus-visible {
+  outline: 2px solid #a21613;
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .inkRound .bidrow button:not(.card) {
+    font-size: 10px;
+    letter-spacing: -0.04em;
+  }
+  .inkRound .stamp {
+    font-size: 12px;
+  }
+  .inkRound .controls span {
+    max-width: 37px;
+  }
+  .inkRound .bidrow small {
+    font-size: 11px;
+  }
+}
