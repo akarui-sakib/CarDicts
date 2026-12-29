@@ -34,7 +34,7 @@ const InkDeck = (() => {
       return (
         '<span aria-hidden="true" class="court rank' +
         rank +
-        '"><i></i><i></i></span>'
+        '"><i><img src="/ink/court.webp" alt="" draggable="false"></i><i><img src="/ink/court.webp" alt="" draggable="false"></i></span>'
       );
     return (
       '<span aria-hidden="true" class="pips rank' +
