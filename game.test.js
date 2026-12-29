@@ -78,6 +78,28 @@ test("lock threshold, call limits, final locks and play transition", () => {
   assert.equal(r.phase, "PLAYING");
   assert.equal(r.turn, 2);
 });
+test("6 challenged by 2 to 7 swaps hands and calls, with no manual reductions", () => {
+  const r = round();
+  const [a, b] = r.seats;
+  const first = a.hand,
+    second = b.hand;
+  for (let i = 0; i < 4; i++) assert.ok(bid(r, 0, "adjust", 1));
+  assert.ok(!bid(r, 0, "adjust", -1));
+  assert.ok(!bid(r, 1, "challenge", { b: 0, n: 6 }));
+  assert.ok(bid(r, 1, "challenge", { b: 0, n: 7 }));
+  promote(r);
+  assert.ok(bid(r, 0, "answer", { id: r.active.id, swap: true }));
+  assert.equal(a.hand, second);
+  assert.equal(b.hand, first);
+  assert.deepEqual([a.call, b.call], [2, 7]);
+  assert.ok(!bid(r, 1, "adjust", -1));
+  assert.ok(!bid(r, 1, "adjust", -5));
+  assert.ok(bid(r, 0, "challenge", { b: 1, n: 8 }));
+  promote(r);
+  assert.ok(bid(r, 1, "answer", { id: r.active.id, swap: false }));
+  assert.deepEqual([a.call, b.call], [2, 8]);
+  assert.equal(b.hand, first);
+});
 test("FCFS same target, freeze both parties, swap and accept", () => {
   const r = round(),
     hands = r.seats.map((p) => p.hand);
@@ -126,7 +148,7 @@ test("bots finish thirteen tricks and match ends at 23", () => {
   );
 });
 test(
-  "Socket.IO rooms, timer, four private clients, disconnect takeover and resume",
+  "Socket.IO rooms, host start, four private clients, disconnect takeover and resume",
   { timeout: 10000 },
   async (t) => {
     const clients = [];
@@ -158,13 +180,23 @@ test(
       a = await enter({ avatar: "uzui" }),
       { id } = a.session;
     const other = rooms.get(lone.session.id);
-    assert.equal(other.end - other.start, 120000);
-    const expired = once(lone, "state");
-    tick(other, other.end);
-    await expired;
+    assert.equal(other.end, 0);
+    tick(other, other.start + 3600000);
+    assert.equal(other.phase, "LOBBY");
+    const guest = await enter({ id: other.id });
+    for (const [s, v] of [
+      [guest, 2],
+      [lone, 3],
+    ]) {
+      const denied = once(s, "warn");
+      s.emit("action", { type: "start", v, round: 0 });
+      await denied;
+      assert.equal(other.phase, "LOBBY");
+    }
+    while (!lone.state.seats[1]) await once(lone, "state");
     assert.equal(
-      (await act(lone, "fill")).seats.filter((p) => p.bot).length,
-      3,
+      (await act(lone, "start", 2)).seats.filter((p) => p.bot).length,
+      2,
     );
     assert.equal(new Set(other.seats.map((p) => p.avatar)).size, 4);
     const rejected = connect("http://127.0.0.1:" + server.address().port, {
@@ -180,6 +212,9 @@ test(
       c = await enter({ id }),
       d = await enter({ id });
     const r = rooms.get(id);
+    assert.equal(r.phase, "LOBBY");
+    while (!a.state.seats[3]) await once(a, "state");
+    assert.equal((await act(a, "start", 0)).phase, "SHUFFLE");
     assert.equal(r.phase, "SHUFFLE");
     assert.equal(new Set(r.seats.map((p) => p.avatar)).size, 4);
     assert.equal(r.seats[0].avatar, "uzui");

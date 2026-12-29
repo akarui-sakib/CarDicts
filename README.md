@@ -35,8 +35,7 @@ The browser uses HTML buttons, JavaScript and CSS transforms. No frontend build 
 ```mermaid
 stateDiagram-v2
     [*] --> LOBBY
-    LOBBY --> LOBBY: Host creates a new room after timeout
-    LOBBY --> SHUFFLE: Four people or host fills seats
+    LOBBY --> SHUFFLE: Host starts and bots fill vacancies
     SHUFFLE --> CUT: Dealer chooses animation
     CUT --> DEAL: Next seat chooses split
     DEAL --> PLAYING: Round 1
@@ -54,10 +53,10 @@ The final results screen includes the last round's scores. The server skips the 
 
 ## Rules and implementation choices
 
-- The two-minute timer starts when the room is created. An expired lobby closes to new players. Its host can replace it with a fresh invite or fill vacancies with bots. If the host leaves, another connected player becomes host.
+- The lobby stays open until the host starts, even with four players. Bots fill any remaining vacancies at start. If the host leaves, another connected player becomes host.
 - Seat order is 1 → 2 → 3 → 4 → 1. The next seat cuts, receives the first card, leads the first trick and deals next round. The server uses Fisher–Yates with Node's randomInt. Shuffle styles are visual. The chosen split of 1–51 cards actually rotates the shuffled deck before the 52 individual deals.
-- Everyone starts round two and later at 2. Calls range from 2 to 13. An unlocked seat may adjust even after others have locked. If the total drops below 13, existing locks remain final and further locks wait for the threshold.
-- Challenge only unlocked opponents calling at least your call. Choose any higher target up to 13. Accept changes only the target's call. Swap exchanges both full hands, raises the challenger to the target number and preserves the recipient's call.
+- Everyone starts round two and later at 2. Calls range from 2 to 13. You can raise your call but cannot lower it yourself.
+- Challenge only unlocked opponents calling at least your call. Choose any higher target up to 13. Accept changes only the target's call. Swap exchanges both full hands, raises the challenger to the target number and assigns the challenger’s former call to the recipient.
 - A single server serializes requests for each room. Each challenge receives a server timestamp and increasing sequence number. A 50 ms collection window admits simultaneous clicks before activation. Pending participants cannot adjust or lock. One outgoing request per seat can wait. Active participants cannot enter new challenges. After each answer, the server revalidates the next queued request and skips stale ones. Responses must match both the active ID and the recipient.
 - Spades start unbroken every round. Lead another suit until someone trumps a non-spade lead with a spade, or leads from an all-spade hand. Either event breaks spades for the rest of the round. Follow suit. If the led suit is winning, beat it when possible. When void, play a spade if available. When a non-spade was led, the rules allow any spade if void, including a lower trump. When spades themselves lead, the usual higher-card rule applies.
 - Bots choose calls based on honors and spade count, respond to challenges and play legal cards. They aim to win until they meet their call, then try to avoid extra tricks. They do not initiate challenges. They give humans time to challenge before locking.
@@ -100,6 +99,6 @@ Waiting players clasp their hands until their first card arrives. The active dea
 The opening screen and the fighter selector use the supplied artwork in public/ink. Play opens the selector. Invitation links skip the title to open Join Room directly. The sword effect is bundled at public/audio/slash-sword.mp3. The original table artwork, game sounds and multiplayer rules are unchanged.
 
 ## Ink deck and table audio
-The lobby shows the room code, two-minute clock, seats and available fighters. Choose another free fighter before the room fills. The host can add bots or create a new room after the countdown.
+Use Copy invite link to invite friends. The host can start at any time. The start button shows the number of bots that will join.
 
 Card ranks and suits are rendered in public/ink/deck.js and paper.css with mirrored portraits from court.webp. The sound control covers the new effects. The game plays shuffle.mp3 during the shuffle and card-swap.mp3 at each deal or play release. If the browser requires interaction after a reload, click the page to enable audio.

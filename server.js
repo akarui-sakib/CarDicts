@@ -154,7 +154,6 @@ function publish(r) {
       phase: r.phase,
       start: r.start,
       end: r.end,
-      expired: r.expired,
       round: r.round,
       dealer: r.dealer,
       cutter: next(r.dealer),
@@ -217,7 +216,7 @@ function create(s, name, practice, avatar = avatars[0]) {
   r.seats[0].avatar = avatar;
   rooms.set(id, r);
   bind(s, r, 0);
-  phase(r, "LOBBY", 120000);
+  phase(r, "LOBBY");
   if (practice) fill(r);
   publish(r);
 }
@@ -382,10 +381,10 @@ function answer(r, swap) {
     B = r.seats[b];
   if (swap) {
     [A.hand, B.hand] = [B.hand, A.hand];
-    A.call = n;
+    [A.call, B.call] = [n, A.call];
   } else B.call = n;
   r.notice = swap
-    ? A.name + " swapped hands with " + B.name + " and calls " + n
+    ? `Hands swapped · ${A.name} calls ${A.call} · ${B.name} calls ${B.call}`
     : B.name + " accepted a call of " + n;
   r.active = null;
   promote(r);
@@ -404,13 +403,7 @@ function bid(r, i, type, v) {
   if (p.locked || involves(r.active, i)) return false;
   if (type === "challenge") return enqueue(r, i, v?.b, v?.n);
   if (r.queue.some((c) => involves(c, i))) return false;
-  if (
-    type === "adjust" &&
-    [1, -1].includes(v) &&
-    p.call + v >= 2 &&
-    p.call + v <= 13
-  )
-    p.call += v;
+  if (type === "adjust" && v === 1 && p.call < 13) p.call++;
   else if (type === "lock" && total(r) >= 13) {
     p.locked = true;
     if (r.seats.every((q) => q.locked)) play(r);
@@ -493,10 +486,6 @@ function tick(r, now) {
   if (r.end) {
     if (now < r.end) return;
     switch (r.phase) {
-      case "LOBBY":
-        r.expired = true;
-        r.end = 0;
-        break;
       case "SHUFFLE":
         phase(r, "CUT");
         break;
@@ -538,7 +527,7 @@ io.on("connection", (s) => {
       (p) => p && p.token && p.token === token && !p.socket,
     );
     if (i < 0) {
-      if (r.phase !== "LOBBY" || r.expired)
+      if (r.phase !== "LOBBY")
         return warn("This table has closed to new players.");
       i = r.seats.indexOf(null);
       if (i < 0) return warn("Table full.");
@@ -552,7 +541,6 @@ io.on("connection", (s) => {
     }
     bind(s, r, i);
     if (r.host < 0) r.host = i;
-    if (r.phase === "LOBBY" && r.seats.every(Boolean)) begin(r);
     publish(r);
   });
   s.on("action", (data) => {
@@ -570,19 +558,12 @@ io.on("connection", (s) => {
       r.seats[i].avatar = v;
       return publish(r);
     }
-    if (r.phase === "LOBBY" && r.expired && i === r.host) {
-      if (type === "new") {
-        const name = r.seats[i].name;
-        rooms.delete(r.id);
-        for (const p of r.seats)
-          if (p) {
-            p.socket.data.room = null;
-            p.socket.emit("left");
-          }
-        return create(s, name, false, r.seats[i].avatar);
-      }
-      if (type === "fill") fill(r);
-      else return;
+    if (r.phase === "LOBBY" && type === "start") {
+      if (i !== r.host) return warn("Only the host can start the game.");
+      // Require the host to confirm the current number of vacant seats.
+      if (v !== r.seats.filter((p) => !p).length)
+        return warn("Seats changed. Check the players and start again.");
+      fill(r);
     } else if (
       r.phase === "SHUFFLE" &&
       !r.end &&

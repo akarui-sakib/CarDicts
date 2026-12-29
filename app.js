@@ -212,21 +212,22 @@ function lobby() {
     .join("");
   return `<section class="inkScene selectInk waitInk">
     <div class="lobby">
-      <div class="roomHeading"><span>✦ Private room ✦</span><strong id="clock"></strong></div>
-      <h2>${g.expired ? "Time’s up" : "Waiting for players"}</h2>
+      <div class="roomHeading"><span>✦ Private room ✦</span></div>
+      <h2>${count === 4 ? "Table full" : "Waiting for players"}</h2>
       <div class="roomCode"><span>Room <b>${esc(g.id)}</b></span><span>${count} / 4 seated</span></div>
       <ol>${rows}</ol>
       <div class="chooseLabel">Select character</div>
       <div class="roomPicks" role="group" aria-label="Select character">${fighters}</div>
       <div class="roomActions">
-      ${g.expired ? (host ? btn("fill", "", "Fill seats with bots") + btn("new", "", "New room") : "<span>Waiting for the host</span>") : btn("copy", "", "Copy invite link　→")}
+      ${host ? btn("start", 4 - count, count === 4 ? "Start game" : "Start + " + (4 - count) + (count === 3 ? " bot" : " bots")) : ""}
+      ${btn("copy", "", "Copy invite link")}
       </div>
       <div class="roomTools">
        <button data-t="roomRules">How to play</button>
        <button data-t="roomSound">${muted ? "Sound off" : "Sound on"}</button>
        <button data-t="roomExit">Leave room</button>
       </div>
-      <div class="roomNote">${g.expired ? "" : "The host can add bots when the timer runs out."}</div>
+      <div class="roomNote">${host ? (count === 4 ? "Everyone is here. Start when ready." : "Start anytime. Bots fill the open seats.") : "Waiting for the host to start."}</div>
     </div>
   </section>`;
 }
@@ -267,12 +268,12 @@ function bidding() {
   }
   const request = c
     ? `<div class="request">${name(c.a)} challenges ${name(c.b)} to <b>${c.n}</b>
- ${c.b === i ? '<div class="row">' + btn("accept", c.id, "Accept " + c.n, false, "gold") + btn("swap", c.id, "Give cards / Swap") + "</div>" : ""}</div>`
+ ${c.b === i ? '<div class="row">' + btn("accept", c.id, "Accept " + c.n, false, "gold") + btn("swap", c.id, "Swap · Call " + g.seats[c.a].call) + "</div>" : ""}</div>`
     : "";
   return `<div class="roundLayout"><div class="inkSheet bids"><section><div class="stamp">✦ Round ${g.round}　·　Spades trump ✦</div><h2>Call &amp; Challenge</h2>
  <div class="bidrow legend"><span>Player</span><span>Call</span><span>Status</span><span>Total ${sum} / 13</span></div>
  ${g.seats.map((s, j) => `<div class="bidrow ${j === i ? "self" : ""}"><span title="${name(j)}"><i aria-hidden="true">${"♠♥♦♣"[j]}</i> ${name(j)} ${j === i ? "(you)" : s.bot ? "· AI" : ""}</span><b>${s.call}</b><small>${s.locked ? "Locked" : involved(c, j) ? "Busy" : "Open"}</small>${btn("target", j, "Challenge", !can(j), selected === j ? "chosen" : "")}</div>`).join("")}
- </section><section><div class="callLine"><div class="controls"><span>Your call</span>${btn("adjust", -1, "−", blocked || p.call <= 2)}<strong>${p.call}</strong>${btn("adjust", 1, "+", blocked || p.call >= 13)}</div>
+ </section><section><div class="callLine"><div class="controls"><span>Your call</span><strong>${p.call}</strong>${btn("adjust", 1, "+", blocked || p.call >= 13)}</div>
  ${btn("lock", "", p.locked ? "Locked in" : "Start Game", blocked || sum < 13, "gold wide")}</div>
  <small>${sum < 13 ? "Raise total by " + (13 - sum) + " to unlock." : "Locks your call permanently."}</small>
  ${
@@ -358,7 +359,6 @@ function render() {
   if (!g.round) {
     app.innerHTML = lobby();
     Entrance.paint(app.firstElementChild);
-    timer();
     return;
   }
   if (["ROUND_END", "GAME_OVER"].includes(g.phase)) {
@@ -486,7 +486,7 @@ app.onclick = async (e) => {
       ? styles[v]
       : t === "cut"
         ? +$("#split").value
-        : t === "adjust"
+        : t === "adjust" || t === "start"
           ? +v
           : v,
   );
