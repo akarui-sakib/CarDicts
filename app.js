@@ -1,7 +1,16 @@
 const $ = (s) => document.querySelector(s),
   app = $("#app"),
   socket = io();
-const symbols = { S: "♠", H: "♥", D: "♦", C: "♣" },
+// Use distinct, font-independent silhouettes even at trick size.
+function blackSuit(shape) {
+  return `<svg class="suitMark" aria-hidden="true" viewBox="0 0 32 32" fill="currentColor">${shape}</svg>`;
+}
+const symbols = {
+    S: blackSuit('<path d="M16 0C13 5 1 12 1 19a7.5 7.5 0 0 0 13.5 4Q14 28 9 31h14q-5-3-5.5-8A7.5 7.5 0 0 0 31 19C31 12 19 5 16 0Z"/>'),
+    H: "♥",
+    D: "♦",
+    C: blackSuit('<circle cx="16" cy="7.5" r="7.4"/><circle cx="7.5" cy="20" r="7.4"/><circle cx="24.5" cy="20" r="7.4"/><path d="M14 11h4v7h4v4h-4q0 6 4 10H10q4-4 4-10h-4v-4h4Z"/>'),
+  },
   styles = [
     "Riffle Shuffle",
     "Overhand Shuffle",

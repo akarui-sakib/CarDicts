@@ -292,7 +292,41 @@
   transform: rotate(180deg);
 }
 .card:not(.red) .court {
-  filter: grayscale(1) sepia(0.28);
+  border-color: #966427;
+  box-shadow: 0 0 0.32em #ffbf4f99;
+  filter: saturate(1.13) brightness(1.04);
+}
+.card .suitMark {
+  display: block;
+  width: 0.88em;
+  height: 0.88em;
+  pointer-events: none;
+}
+.card b .suitMark {
+  margin: 0.1em auto 0;
+  background: #fff5df;
+  box-shadow: 0 0 0 0.07em #fff5df;
+  border-radius: 15%;
+}
+:is(.game, .showDeck) .card:not(.red) b {
+  left: 0.075em;
+  color: #100f0e;
+  text-shadow: 0 0 0.09em #fff5df;
+  letter-spacing: -0.05em;
+}
+:is(.game, .showDeck) .card:not(.red) b:last-child {
+  left: auto;
+  right: 0.075em;
+}
+:is(.game, .showDeck) .card:not(.red) .pips i {
+  transform: translate(-50%, -50%) rotate(var(--turn));
+}
+.card:not(.red) .pips {
+  inset-inline: 16%;
+}
+.card .pips .suitMark {
+  width: 0.69em;
+  height: 0.69em;
 }
 :is(.game, .showDeck) .hand:has(:enabled) button:disabled {
   filter: brightness(0.79) saturate(0.65);
@@ -359,4 +393,8 @@
 }
 .trick .court.rankK img {
   left: -422%;
+}
+.card .pips:is(.rank7, .rank8, .rank9, .rankT) .suitMark {
+  width: 0.62em;
+  height: 0.62em;
 }
