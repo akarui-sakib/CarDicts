@@ -1,104 +1,112 @@
-# Cardicts
+<p align="center">
+  <a href="https://cardicts.onrender.com/"><img src="media/cover.jpg" width="100%" alt="Cardicts — Four seats, first to 23"></a>
+</p>
 
-A private, four-seat multiplayer card table. A single Node.js process serves the browser client and runs the game. No accounts, API keys, or database are required.
+<p align="center">
+  <a href="https://cardicts.onrender.com/"><img src="media/play.png" width="200" alt="Play Cardicts now"></a>
+  &nbsp;
+  <a href="https://akarui-sakib.github.io/cardicts/trailer.mp4"><img src="media/watch.png" width="200" alt="Watch the 20-second gameplay trailer"></a>
+</p>
 
-## Run locally
+<h3 align="center">Would you bet seven tricks on someone else’s hand?</h3>
 
-Use Node.js 22 or 24 with npm. From the extracted folder containing package.json, run
+<p align="center">
+  Your friend calls six. You challenge them to seven. They slide their cards across the table.<br>
+  Now you have to win seven with the hand you just asked for.
+</p>
+
+<p align="center">
+  <a href="https://akarui-sakib.github.io/cardicts/trailer.mp4"><img src="media/play.gif" width="640" alt="Four players play a trick on the emerald table and the winning seat collects the cards"></a><br>
+  <a href="media/trailer.mp4">Trailer with sound · 0:20</a> &nbsp; / &nbsp; <a href="#how-to-play">How to play</a> &nbsp; / &nbsp; <a href="#inside-the-game">Inside the game</a>
+</p>
+
+## Take a seat
+
+Cardicts is a four-player take on Callbridge. Open it on a phone or computer, share a private room link, or choose **Practice with bots** to play solo. No account or installation required.
+
+| 01 · Pick your fighter | 02 · Deal the cards |
+|:---|:---|
+| ![The ink-wash character picker with Akaza selected](media/pick.jpg) | ![The dealer sends cards around the lantern-lit table](media/deal.jpg) |
+| Pick Gojo, Sukuna, Akaza or Uzui. The host starts when ready, and bots fill the empty chairs. | Choose a shuffle. The next player cuts the deck and leads the first trick. Everyone gets 13 cards. |
+| **03 · Win a trick** | **04 · Challenge a call** |
+| ![A completed trick with the winning card highlighted in gold](media/trick0.jpg) | ![The Call and Challenge screen offers a choice between accepting and swapping](media/bid.jpg) |
+| Tap a highlighted card. The highest spade wins, or the highest card of the opening suit if nobody plays a spade. | From round two, raise the stakes. The challenged player can accept the higher call or swap all 13 cards with the challenger. |
+
+## How to play
+
+1. **Create a room.** Choose a name and fighter, then select **Start Match**. Send friends the invite link. Only the host can start the deal, even with four players seated.
+2. **Follow the lead.** Play the opening suit if you can. Beat the current winning card in that suit when possible. If you have none of that suit, play a spade if you have one. You can lead a spade once someone has played one, or when your hand contains only spades.
+3. **Score the first round.** Each trick is worth one point. The winner of each trick leads the next one.
+4. **Call from round two.** Start at two and raise up to 13. You can’t lower your own call. When the table total reaches 13, each player can lock in. Play starts once everyone locks.
+5. **Reach 23 points.** The match ends when a player reaches 23 or more at the end of a round. The highest total wins. Tied leaders share the win.
+
+### The swap
+
+You can challenge an unlocked opponent whose call is at least as high as yours. The challenge must exceed their call. Suppose you called **2**, they called **6**, and you challenge them to **7**.
+
+| Their choice | Your hand and call | Their hand and call |
+|---|---|---|
+| Accept | Keep your cards · **2** | Keep their cards · **7** |
+| Swap | Take their cards · **7** | Take your cards · **2** |
+
+### When an extra trick hurts
+
+From round two, you earn your call if you make it without doubling it. Miss it or take at least twice as many tricks and you lose the value of your call.
+
+| Your call | Tricks won | Score |
+|:---:|:---:|:---:|
+| 3 | 0–2 | −3 |
+| 3 | 3–5 | +3 |
+| 3 | 6–13 | −3 |
+
+> If you called three and already have five tricks, winning the next one costs you six points in the standings.
+
+## Inside the game
+
+- **Node.js and Socket.IO** keep the deck on the server. Each browser gets the public table, its own hand and its legal moves. The server checks every play.
+- **Challenge queue** orders requests by server timestamp and breaks ties by sequence number. After a swap, the server checks the next request against the new calls.
+- **Seat recovery** lets a bot take over a disconnected player’s hand, call and score. A reconnect in the same tab can reclaim the seat. Choosing Leave Table gives it up permanently.
+- **Canvas, SVG and Web Audio** bring the table to life. Canvas draws the seated characters and deck movements. Vector clubs and spades stay distinct at small sizes. Card sounds follow the timing of the shuffle, deal and play.
+
+<details>
+<summary><strong>Run locally and test</strong></summary>
+
+Use Node.js 22 or 24 and npm.
 
 ```sh
+git clone https://github.com/akarui-sakib/CarDicts.git
+cd CarDicts
 npm ci
 npm test
 npm start
 ```
 
-Visit [the local table](http://localhost:3000). Select **Practice with bots** for an immediate game. For four people, create a room and copy the invite link. Use separate browser profiles or independent tabs for a single-computer test. The room code also works in the Join room tab on the same server.
+Open [localhost on port 3000](http://localhost:3000). Use separate browser profiles to try multiple seats. For friends on other networks, share a room from the [hosted game](https://cardicts.onrender.com/).
 
-A localhost link works only on the computer running the server. On a trusted LAN, open the host computer's LAN address on port 3000 before creating your room. For remote friends, run the project on a public Node.js web service with HTTPS and WebSocket support. Configure the build command as `npm ci --omit=dev` and start with `npm start`. The server reads PORT and defaults to 3000. Use one always-on instance and open its public URL before copying an invite. Static GitHub Pages cannot run this server.
+The test suite covers legal moves, swaps, simultaneous challenges, scoring, reconnects and four separate Socket.IO clients.
 
-## Architecture
+</details>
 
-| File | Responsibility |
-| --- | --- |
-| server.js | Node HTTP, Socket.IO, room lifecycle, authoritative rules, private state projection, queue, scoring, bot actions |
-| public/index.html | Entry point, help and confirmation dialogs |
-| public/app.js | Socket events, table, live controls, private hand and animation timing |
-| public/style.css | Responsive layouts, card art and character motion |
-| public/table.js | Emerald table, chairs, animated arms, shuffle, cut, deal and trick stacks |
-| game.test.js | Rule, scoring, queue, match and real Socket.IO integration tests |
-| package-lock.json | Reproducible dependency versions |
+<details>
+<summary><strong>Source map and hosting</strong></summary>
 
-The browser uses HTML buttons, JavaScript and CSS transforms. No frontend build step is needed. The Socket.IO client comes from the same server. Each connection sends an enter request, then action messages containing a type, value and round. The server derives the seat from the connection. Only the server edits game state. Separate state messages include the receiving seat's hand and legal moves plus public information. The deck, other hands and other session tokens stay on the server.
+| Files | What to look for |
+|---|---|
+| [server.js](server.js) · [game.test.js](game.test.js) | Rooms, rules, private state, bots and integration tests |
+| [index.html](index.html) · [app.js](app.js) | Player controls, socket events and state updates |
+| [table.js](table.js) · [poses.js](poses.js) · [faces.js](faces.js) | Table, character poses and winner expressions |
+| [deck.js](deck.js) · [paper.css](paper.css) | Card faces, suit symbols and audio timing |
+| [entrance.js](entrance.js) · [round.css](round.css) | Opening menu, bidding and results |
 
-## State machine
+Run one Node.js instance with WebSocket support. Use `npm ci --omit=dev` to install production dependencies and `npm start` to launch. The server reads `PORT`. Rooms live in memory, so restarting clears active matches.
 
-```mermaid
-stateDiagram-v2
-    [*] --> LOBBY
-    LOBBY --> SHUFFLE: Host starts and bots fill vacancies
-    SHUFFLE --> CUT: Dealer chooses animation
-    CUT --> DEAL: Next seat chooses split
-    DEAL --> PLAYING: Round 1
-    DEAL --> BID_AND_CHALLENGE: Round 2 onward
-    BID_AND_CHALLENGE --> BID_AND_CHALLENGE: Adjust or resolve challenge
-    BID_AND_CHALLENGE --> PLAYING: Total at least 13 and all locked
-    PLAYING --> PLAYING: Trick winner leads
-    PLAYING --> ROUND_END: 13 tricks and high score below 23
-    ROUND_END --> SHUFFLE: Rotate after 12 seconds
-    PLAYING --> GAME_OVER: Final round scored and high score at least 23
-    GAME_OVER --> [*]
-```
+The server supports both the flat repository layout and a structured `public/` folder. Optional trick stickers and victory clips use names such as `public/stickers/gojo.gif` and `public/audio/gojo_win.mp3`. Substitute `sukuna`, `akaza` or `uzui` for the other fighters. Missing media uses the built-in badge and synthesized sound.
 
-The final results screen includes the last round's scores. The server skips the inter-round countdown after a win.
+</details>
 
-## Rules and implementation choices
+---
 
-- The lobby stays open until the host starts, even with four players. Bots fill any remaining vacancies at start. If the host leaves, another connected player becomes host.
-- Seat order is 1 → 2 → 3 → 4 → 1. The next seat cuts, receives the first card, leads the first trick and deals next round. The server uses Fisher–Yates with Node's randomInt. Shuffle styles are visual. The chosen split of 1–51 cards actually rotates the shuffled deck before the 52 individual deals.
-- Everyone starts round two and later at 2. Calls range from 2 to 13. You can raise your call but cannot lower it yourself.
-- Challenge only unlocked opponents calling at least your call. Choose any higher target up to 13. Accept changes only the target's call. Swap exchanges both full hands, raises the challenger to the target number and assigns the challenger’s former call to the recipient.
-- A single server serializes requests for each room. Each challenge receives a server timestamp and increasing sequence number. A 50 ms collection window admits simultaneous clicks before activation. Pending participants cannot adjust or lock. One outgoing request per seat can wait. Active participants cannot enter new challenges. After each answer, the server revalidates the next queued request and skips stale ones. Responses must match both the active ID and the recipient.
-- Spades start unbroken every round. Lead another suit until someone trumps a non-spade lead with a spade, or leads from an all-spade hand. Either event breaks spades for the rest of the round. Follow suit. If the led suit is winning, beat it when possible. When void, play a spade if available. When a non-spade was led, the rules allow any spade if void, including a lower trump. When spades themselves lead, the usual higher-card rule applies.
-- Bots choose calls based on honors and spade count, respond to challenges and play legal cards. They aim to win until they meet their call, then try to avoid extra tricks. They do not initiate challenges. They give humans time to challenge before locking.
-- On detected disconnect, a bot takes the existing seat, cards, call, lock and score. A same-tab reconnect can reclaim it using sessionStorage. Explicit leave revokes the token. An abrupt network loss may take a heartbeat timeout to detect. A room with no connected players pauses and is discarded after two minutes, or immediately when the last person explicitly leaves.
-- A connected person can take unlimited time on a decision. This version is for friendly games. Rooms live in memory and disappear on server restart. Before operating a public service at scale, add admission limits, persistence and a single authoritative owner for each room.
-
-## Scoring
-
-Round one earns one point per trick. Subsequent rounds use the following rules, with whole points only.
-
-| Tricks won for a call of 3 | Result | Points |
-| --- | --- | --- |
-| 0–2 | Miss | −3 |
-| 3 | Exact | +3 |
-| 4–5 | Success without a bonus | +3 |
-| 6–13 | Double penalty | −3 |
-
-All four scores post together. If multiple players cross 23 in the same round, the highest total wins. Exact ties at the top share victory.
-
-## Arcade table and character art
-
-The selector and waiting room share the illustrated figures from public/ink/select.webp. The lantern room is bundled in public/sprites/room.webp. The two face sheets serious.webp and happy.webp are keyed and cached once by faces.js. Seated players concentrate while waiting, dealing and playing. Only a confirmed trick winner smiles until the table clears. The front-facing card holder uses two matching expressions in poses.js. The winner badge shows the rear player's expression too. Round results celebrate the highest round score, and match results celebrate the highest total at 23 or above, including ties. The character nearest the camera faces the table. The shoulder and wrist positions follow the seated pose in public/table.js. The renderer in public/faces.js overlaps each joint and rotates the hands with the forearms.
- 
-Extract this edition into a new folder. All four uploaded portraits are included. To keep your existing media, copy your own GIFs and MP3s into public/stickers and public/audio in this project. The ZIP includes the sword, shuffle and card-swap effects. Winner GIFs and voice clips remain optional.
-
-| Character | public/characters/ | public/stickers/ | public/audio/ |
-| --- | --- | --- | --- |
-| Gojo | gojo.png | gojo.gif | gojo_win.mp3 |
-| Sukuna | sukuna.png | sukuna.gif | sukuna_win.mp3 |
-| Akaza | akaza.png | akaza.gif | akaza_win.mp3 |
-| Uzui | uzui.png | uzui.gif | uzui_win.mp3 |
-
-Missing stickers use an animated character badge. Missing voice clips use a synthesized sound.
-
-Select a portrait before creating or joining a room. Free slots remain selectable while waiting. The server reserves each selection and assigns remaining slots to bots. Each play uses a 310 ms draw and a 470 ms slide. The completed trick stays visible for about a second before collection and sticker playback. Round leaders are determined by points earned in that round. All tied leaders appear on the podium and the first tied seat supplies the voice so clips do not overlap.
-
-Waiting players clasp their hands until their first card arrives. The active dealer and cutter keep their deck animations. The dealer sets the squared deck on the felt, slides it to the cutter, and receives the restacked deck along the same path. The dealer serves one card every 200 ms. The drawings in public/poses supply the two-handed grip and the raised serving hand. The rear seat uses the original back and sleeve art. During play one hand holds the fan while the other releases a single card at the edge of the felt. Each card slides into its trick position. Reduced motion skips the flourish and slide.
-
-## Ink entrance
-The opening screen and the fighter selector use the supplied artwork in public/ink. Play opens the selector. Invitation links skip the title to open Join Room directly. The sword effect is bundled at public/audio/slash-sword.mp3. The original table artwork, game sounds and multiplayer rules are unchanged.
-
-## Ink deck and table audio
-Use Copy invite link to invite friends. The host can start at any time. The start button shows the number of bots that will join.
-
-Card ranks and suits are rendered in public/ink/deck.js and paper.css with mirrored portraits from court.webp. The sound control covers the new effects. The game plays shuffle.mp3 during the shuffle and card-swap.mp3 at each deal or play release. If the browser requires interaction after a reload, click the page to enable audio.
+<p align="center">
+  <strong>Cardicts</strong> · A fan project by <a href="https://github.com/akarui-sakib">Tanvir Hasan Sakib</a> · <a href="https://akarui-sakib.github.io/#cardicts">Portfolio</a><br>
+  <sub>Unofficial fan game featuring characters from Jujutsu Kaisen and Demon Slayer. The characters belong to their respective rights holders.</sub>
+</p>
